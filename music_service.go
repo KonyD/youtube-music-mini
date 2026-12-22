@@ -306,6 +306,7 @@ func (s *MusicService) resolveStream(videoID string, forceRefresh bool) (streamI
 		"-f", "bestaudio[ext=m4a]/bestaudio",
 		"https://music.youtube.com/watch?v="+videoID,
 	)
+	hideConsole(cmd)
 
 	var stdoutBuf, stderrBuf bytes.Buffer
 	cmd.Stdout = &stdoutBuf
@@ -371,6 +372,7 @@ func (s *MusicService) Search(query string) ([]Track, error) {
 		"--no-warnings",
 		fmt.Sprintf("ytsearch15:%s", query),
 	)
+	hideConsole(cmd)
 	out, err := cmd.Output()
 	if err != nil {
 		return nil, fmt.Errorf("yt-dlp search failed: %w", err)
@@ -467,6 +469,7 @@ func (s *MusicService) Download(videoID string) error {
 			"-o", outTmpl,
 			"https://music.youtube.com/watch?v="+videoID,
 		)
+		hideConsole(cmd)
 
 		var stderrBuf bytes.Buffer
 		cmd.Stderr = &stderrBuf
