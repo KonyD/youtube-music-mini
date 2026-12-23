@@ -33,6 +33,10 @@ export function ListLibrary(): $CancellablePromise<$models.LocalTrack[] | null> 
     return $Call.ByID(438007785);
 }
 
+export function OpenDownloadsFolder(): $CancellablePromise<void> {
+    return $Call.ByID(2597305079);
+}
+
 export function RetryDependencies(): $CancellablePromise<void> {
     return $Call.ByID(3771411893);
 }

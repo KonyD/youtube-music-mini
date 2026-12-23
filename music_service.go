@@ -14,6 +14,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"runtime"
 	"strconv"
 	"strings"
 	"sync"
@@ -117,6 +118,32 @@ func (s *MusicService) GetDownloads() []DownloadProgress {
 		list = append(list, d)
 	}
 	return list
+}
+
+func (s *MusicService) OpenDownloadsFolder() error {
+	if err := os.MkdirAll(s.dir, 0755); err != nil {
+		return err
+	}
+
+	absPath, err := filepath.Abs(s.dir)
+	if err != nil {
+		return err
+	}
+
+	var cmd *exec.Cmd
+
+	switch runtime.GOOS {
+	case "windows":
+		cmd = exec.Command("explorer", absPath)
+	case "darwin":
+		cmd = exec.Command("open", absPath)
+	case "linux":
+		cmd = exec.Command("xdg-open", absPath)
+	default:
+		return fmt.Errorf("unsupported platform: %s", runtime.GOOS)
+	}
+
+	return cmd.Start()
 }
 
 func (s *MusicService) ServiceStartup(ctx context.Context, options application.ServiceOptions) error {

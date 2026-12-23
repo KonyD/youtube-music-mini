@@ -6,6 +6,7 @@ import {
   MdLightMode,
 } from "react-icons/md";
 import { type Theme, useConfigStore } from "../stores/useConfigStore";
+import { OpenDownloadsFolder } from "../../bindings/yt-music-mini/musicservice";
 
 const THEME_OPTIONS: {
   value: Theme;
@@ -102,6 +103,25 @@ export function SettingsPage() {
                 }`}
               />
             </button>
+          </div>
+
+          <div
+            className="flex items-center justify-between gap-4 p-5 cursor-pointer hover:bg-hover rounded-b-2xl"
+            onClick={() => {
+              void OpenDownloadsFolder().catch((err) =>
+                console.error("OpenDownloadsFolder failed:", err),
+              );
+            }}
+          >
+            <div>
+              <h2 className="text-sm font-medium text-fg">
+                Open tracks folder
+              </h2>
+              <p className="text-xs text-fg-muted">
+                Open the folder where all downloaded tracks are stored in a file
+                manager.
+              </p>
+            </div>
           </div>
         </section>
       </div>

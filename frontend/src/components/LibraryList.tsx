@@ -12,6 +12,9 @@ export function LibraryList({ currentTrackUrl, onSelect }: LibraryListProps) {
   const items = useLibraryStore((s) => s.library);
   const deletingName = useLibraryStore((s) => s.deletingName);
   const deleteTrack = useLibraryStore((s) => s.deleteTrack);
+  const loadLibrary = useLibraryStore((s) => s.loadLibrary);
+
+  window.addEventListener("focus", () => void loadLibrary());
 
   return (
     <section className="flex min-h-0 flex-col rounded-2xl bg-panel ring-1 ring-line p-4">

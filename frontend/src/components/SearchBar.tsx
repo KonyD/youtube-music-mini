@@ -1,11 +1,5 @@
 import { BsSearch } from "react-icons/bs";
-import { useConfigStore } from "../stores/useConfigStore";
-import {
-  MdBrightnessAuto,
-  MdDarkMode,
-  MdLightMode,
-  MdSettings,
-} from "react-icons/md";
+import { MdSettings } from "react-icons/md";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useSearchStore } from "../stores/useSearchStore";
 
