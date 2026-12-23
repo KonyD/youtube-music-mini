@@ -10,12 +10,14 @@ import (
 )
 
 type Config struct {
-	Theme string `json:"theme"` // dark, light, system
+	Theme           string `json:"theme"` // dark, light, system
+	BluryBackground bool   `json:"bluryBackground"`
 }
 
 func defaultConfig() Config {
 	return Config{
-		Theme: "system",
+		Theme:           "system",
+		BluryBackground: true,
 	}
 }
 

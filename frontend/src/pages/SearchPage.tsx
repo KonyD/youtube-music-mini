@@ -12,13 +12,10 @@ interface SearchPageProps {
   savedIds: Set<string>;
   currentTrackId: string | null;
   currentTrackUrl: string | null;
-  library: LocalTrack[];
   disabled: boolean;
   searchError: string | null;
   onSelectSearchTrack: (track: Track) => void;
   onSelectLocalTrack: (track: LocalTrack) => void;
-  deletingName: string | null;
-  onDeleteLocalTrack: (track: LocalTrack) => void;
   onDownload: (videoId: string) => void;
 }
 
@@ -28,13 +25,10 @@ export function SearchPage({
   savedIds,
   currentTrackId,
   currentTrackUrl,
-  library,
   disabled,
   searchError,
   onSelectSearchTrack,
   onSelectLocalTrack,
-  deletingName,
-  onDeleteLocalTrack,
   onDownload,
 }: SearchPageProps) {
   return (
@@ -50,11 +44,8 @@ export function SearchPage({
         onDownload={onDownload}
       />
       <LibraryList
-        items={library}
         currentTrackUrl={currentTrackUrl}
-        deletingName={deletingName}
         onSelect={onSelectLocalTrack}
-        onDelete={onDeleteLocalTrack}
       />
     </main>
   );

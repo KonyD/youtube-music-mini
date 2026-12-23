@@ -1,7 +1,12 @@
 import { BsSearch } from "react-icons/bs";
 import { useConfigStore } from "../stores/useConfigStore";
-import { MdBrightnessAuto, MdDarkMode, MdLightMode } from "react-icons/md";
-import { useNavigate } from "react-router-dom";
+import {
+  MdBrightnessAuto,
+  MdDarkMode,
+  MdLightMode,
+  MdSettings,
+} from "react-icons/md";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useSearchStore } from "../stores/useSearchStore";
 
 interface SearchBarProps {
@@ -14,6 +19,8 @@ export function SearchBar({ disabled }: SearchBarProps) {
   const searching = useSearchStore((s) => s.searching);
   const setQuery = useSearchStore((s) => s.setQuery);
   const search = useSearchStore((s) => s.search);
+  const { pathname } = useLocation();
+  const onSettings = pathname === "/settings";
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -21,9 +28,6 @@ export function SearchBar({ disabled }: SearchBarProps) {
     navigate("/");
     search();
   };
-
-  const theme = useConfigStore((s) => s.config.theme);
-  const cycleTheme = useConfigStore((s) => s.cycleTheme);
 
   return (
     <form
@@ -51,18 +55,20 @@ export function SearchBar({ disabled }: SearchBarProps) {
       </button>
       <button
         type="button"
-        onClick={cycleTheme}
-        title={`Theme: ${theme}`}
-        aria-label={`Theme: ${theme}. Click to switch.`}
-        className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-surface text-fg-secondary ring-1 ring-line-strong transition hover:bg-hover hover:text-fg"
+        onClick={() => {
+          if (onSettings) {
+            navigate(-1);
+          } else navigate("/settings");
+        }}
+        title="Settings"
+        aria-label="Open settings"
+        className={`flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl ring-1 ring-line-strong transition ${
+          onSettings
+            ? "bg-active text-fg"
+            : "bg-surface text-fg-secondary hover:bg-hover hover:text-fg"
+        }`}
       >
-        {theme === "dark" ? (
-          <MdDarkMode className="h-5 w-5" />
-        ) : theme === "light" ? (
-          <MdLightMode className="h-5 w-5" />
-        ) : (
-          <MdBrightnessAuto className="h-5 w-5" />
-        )}
+        <MdSettings className="h-5 w-5" />
       </button>
     </form>
   );

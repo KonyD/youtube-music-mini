@@ -1,22 +1,18 @@
 import { MdDelete } from "react-icons/md";
 import type { LocalTrack } from "../../bindings/yt-music-mini/models";
 import { ActionMenu } from "./ActionMenu";
+import { useLibraryStore } from "../stores/useLibraryStore";
 
 interface LibraryListProps {
-  items: LocalTrack[];
   currentTrackUrl: string | null;
-  deletingName: string | null;
   onSelect: (track: LocalTrack) => void;
-  onDelete: (track: LocalTrack) => void;
 }
 
-export function LibraryList({
-  items,
-  currentTrackUrl,
-  deletingName,
-  onSelect,
-  onDelete,
-}: LibraryListProps) {
+export function LibraryList({ currentTrackUrl, onSelect }: LibraryListProps) {
+  const items = useLibraryStore((s) => s.library);
+  const deletingName = useLibraryStore((s) => s.deletingName);
+  const deleteTrack = useLibraryStore((s) => s.deleteTrack);
+
   return (
     <section className="flex min-h-0 flex-col rounded-2xl bg-panel ring-1 ring-line p-4">
       <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-fg-muted">
@@ -54,7 +50,9 @@ export function LibraryList({
                     icon: <MdDelete size={18} />,
                     danger: true,
                     disabled: deleting,
-                    onClick: () => onDelete(item),
+                    onClick: () => {
+                      void deleteTrack(item);
+                    },
                   },
                 ]}
               />

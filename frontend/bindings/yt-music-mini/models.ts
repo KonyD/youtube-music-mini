@@ -6,6 +6,7 @@ export interface Config {
      * dark, light, system
      */
     "theme": string;
+    "bluryBackground": boolean;
 }
 
 export interface DepsState {

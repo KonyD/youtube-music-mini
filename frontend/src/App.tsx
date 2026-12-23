@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import { Events } from "@wailsio/runtime";
 import type {
@@ -15,6 +15,7 @@ import { SongPage } from "./pages/SongPage";
 import { useConfigStore } from "./stores/useConfigStore";
 import { useLibraryStore } from "./stores/useLibraryStore";
 import { useSearchStore } from "./stores/useSearchStore";
+import { SettingsPage } from "./pages/SettingsPage";
 
 export default function App() {
   const navigate = useNavigate();
@@ -32,12 +33,10 @@ export default function App() {
   const localById = useLibraryStore((s) => s.localById);
   const savedIds = useLibraryStore((s) => s.savedIds);
   const downloads = useLibraryStore((s) => s.downloads);
-  const deletingName = useLibraryStore((s) => s.deletingName);
   const loadLibrary = useLibraryStore((s) => s.loadLibrary);
   const loadDownloads = useLibraryStore((s) => s.loadDownloads);
   const setDownloadProgress = useLibraryStore((s) => s.setDownloadProgress);
   const downloadTrack = useLibraryStore((s) => s.downloadTrack);
-  const deleteTrack = useLibraryStore((s) => s.deleteTrack);
 
   useEffect(() => {
     void loadConfig();
@@ -111,10 +110,6 @@ export default function App() {
     void downloadTrack(videoId);
   };
 
-  const handleDeleteLocalTrack = (track: LocalTrack) => {
-    void deleteTrack(track);
-  };
-
   const songPage = (
     <SongPage
       currentTrack={player.currentTrack}
@@ -156,19 +151,17 @@ export default function App() {
               savedIds={savedIds}
               currentTrackId={player.currentTrack?.id ?? null}
               currentTrackUrl={player.currentTrack?.url ?? null}
-              library={library}
               disabled={!isReady}
               searchError={searchError}
               onSelectSearchTrack={handleSelectSearchTrack}
               onSelectLocalTrack={handleSelectLocalTrack}
-              deletingName={deletingName}
-              onDeleteLocalTrack={handleDeleteLocalTrack}
               onDownload={handleDownload}
             />
           }
         />
         <Route path="/song/:videoId" element={songPage} />
         <Route path="/local/:fileName" element={songPage} />
+        <Route path="/settings" element={<SettingsPage />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

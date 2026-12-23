@@ -22,13 +22,15 @@ interface ConfigState {
   config: Config;
   loaded: boolean;
   loadConfig: () => Promise<void>;
+  updateConfig: (patch: Partial<Config>) => void;
   setTheme: (theme: Theme) => void;
   cycleTheme: () => void;
   syncSystemTheme: () => void;
+  setBluryBackground: (enabled: boolean) => void;
 }
 
 export const useConfigStore = create<ConfigState>((set, get) => ({
-  config: { theme: "system" },
+  config: { theme: "system", bluryBackground: true },
   loaded: false,
   loadConfig: async () => {
     try {
@@ -42,13 +44,17 @@ export const useConfigStore = create<ConfigState>((set, get) => ({
     }
   },
 
-  setTheme: (theme) => {
-    const next: Config = { ...get().config, theme };
-    applyTheme(theme);
+  updateConfig: (patch) => {
+    const next: Config = { ...get().config, ...patch };
     set({ config: next });
     void SaveConfig(next).catch((err) =>
       console.error("SaveConfig failed:", err),
     );
+  },
+
+  setTheme: (theme) => {
+    applyTheme(theme);
+    get().updateConfig({ theme });
   },
 
   cycleTheme: () => {
@@ -60,5 +66,9 @@ export const useConfigStore = create<ConfigState>((set, get) => ({
 
   syncSystemTheme: () => {
     if (get().config.theme === "system") applyTheme("system");
+  },
+
+  setBluryBackground: (enabled) => {
+    get().updateConfig({ bluryBackground: enabled });
   },
 }));
