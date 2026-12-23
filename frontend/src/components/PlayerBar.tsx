@@ -39,11 +39,11 @@ export function PlayerBar({
   onToggleMute,
 }: PlayerBarProps) {
   return (
-    <footer className="flex items-center gap-4 border-t border-gray-800 bg-gray-900 px-5 py-3">
+    <footer className="flex items-center gap-4 border-t border-line bg-surface px-5 py-3">
       <button
         onClick={onTogglePlay}
         disabled={!track}
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-rose-900 text-xs font-semibold text-white transition hover:bg-rose-800 disabled:opacity-40"
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary text-xs font-semibold text-primary-fg transition hover:bg-primary-hover disabled:opacity-40"
       >
         {isBuffering ? (
           "..."
@@ -67,20 +67,20 @@ export function PlayerBar({
               className="h-5 w-5 shrink-0 rounded object-cover"
             />
           )}
-          <span className="truncate text-xs text-slate-300 hover:text-white">
+          <span className="truncate text-xs text-fg-secondary hover:text-fg">
             {track?.title ?? "Nothing playing"}
           </span>
           {playbackError ? (
-            <span className="shrink-0 text-xs text-red-400">
+            <span className="shrink-0 text-xs text-danger">
               · {playbackError}
             </span>
           ) : isBuffering ? (
-            <span className="shrink-0 text-xs text-slate-500">· Buffering</span>
+            <span className="shrink-0 text-xs text-fg-subtle">· Buffering</span>
           ) : null}
         </button>
 
         <div className="flex items-center gap-3">
-          <span className="w-9 text-left text-xs tabular-nums text-slate-400">
+          <span className="w-9 text-left text-xs tabular-nums text-fg-muted">
             {formatTime(currentTime)}
           </span>
           <input
@@ -93,9 +93,9 @@ export function PlayerBar({
             onPointerDown={onSeekStart}
             onChange={(e) => onSeekPreview(Number(e.target.value))}
             onKeyUp={(e) => onSeekCommit(Number(e.currentTarget.value))}
-            className="min-w-0 flex-1 cursor-pointer accent-rose-800"
+            className="min-w-0 flex-1 cursor-pointer accent-primary"
           />
-          <span className="w-9 text-xs text-right tabular-nums text-slate-400">
+          <span className="w-9 text-xs text-right tabular-nums text-fg-muted">
             {formatTime(duration)}
           </span>
         </div>
@@ -103,7 +103,7 @@ export function PlayerBar({
 
       {/* Hover vertical volume popup */}
       <div className="group relative flex shrink-0 items-center">
-        <div className="pointer-events-none invisible absolute bottom-full right-0 mb-2 flex justify-center rounded-xl border border-gray-700 bg-gray-800 p-2 opacity-0 transition group-hover:pointer-events-auto group-hover:visible group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:visible group-focus-within:opacity-100 after:absolute after:left-0 after:right-0 after:top-full after:h-2">
+        <div className="pointer-events-none invisible absolute bottom-full right-0 mb-2 flex justify-center rounded-xl border border-line-strong bg-elevated p-2 opacity-0 transition group-hover:pointer-events-auto group-hover:visible group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:visible group-focus-within:opacity-100 after:absolute after:left-0 after:right-0 after:top-full after:h-2">
           <input
             type="range"
             min={0}
@@ -111,12 +111,12 @@ export function PlayerBar({
             step={0.01}
             value={muted ? 0 : volume}
             onChange={(e) => onVolumeChange(Number(e.target.value))}
-            className="h-24 w-4 cursor-pointer accent-rose-800 [direction:rtl] [writing-mode:vertical-lr]"
+            className="h-24 w-4 cursor-pointer accent-primary [direction:rtl] [writing-mode:vertical-lr]"
           />
         </div>
         <button
           onClick={onToggleMute}
-          className="w-10 h-10 rounded-lg border border-gray-700 bg-gray-800 px-2 py-2 text-xs text-slate-200 hover:border-rose-800"
+          className="w-10 h-10 rounded-lg border border-line-strong bg-elevated px-2 py-2 text-xs text-fg-secondary hover:border-primary"
         >
           {muted ? (
             <VscMute className="w-5 h-5" />

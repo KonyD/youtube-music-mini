@@ -81,10 +81,10 @@ export function SongPage({
   if (!displayTrack) {
     return (
       <section className="flex min-h-0 flex-1 flex-col items-center justify-center gap-4 p-5">
-        <p className="text-sm text-slate-400">Track not found.</p>
+        <p className="text-sm text-fg-muted">Track not found.</p>
         <button
           onClick={() => navigate("/")}
-          className="rounded-lg bg-gray-900 px-3 py-1.5 text-xs font-medium text-slate-300 ring-1 ring-gray-800 hover:bg-gray-800 hover:text-white"
+          className="rounded-lg bg-surface px-3 py-1.5 text-xs font-medium text-fg-secondary ring-1 ring-line hover:bg-hover hover:text-fg"
         >
           ← Back to Search
         </button>
@@ -116,37 +116,39 @@ export function SongPage({
       <div className="mb-4">
         <button
           onClick={() => navigate("/")}
-          className="rounded-lg bg-gray-900 px-3 py-1.5 text-xs font-medium text-slate-300 ring-1 ring-gray-800 transition hover:bg-gray-800 hover:text-white"
+          className="rounded-lg bg-surface px-3 py-1.5 text-xs font-medium text-fg-secondary ring-1 ring-line transition hover:bg-hover hover:text-fg"
         >
           <IoArrowBackOutline className="w-5 h-5" />
         </button>
       </div>
 
-      <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-6 rounded-2xl bg-gray-900/70 p-8 text-center">
+      <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-6 rounded-2xl bg-panel p-8 text-center">
         {displayTrack.thumbnail ? (
           <img
             src={displayTrack.thumbnail}
             alt=""
-            className="h-56 w-56 rounded-2xl object-cover shadow-lg ring-1 ring-gray-800"
+            className="h-56 w-56 rounded-2xl object-cover shadow-lg ring-1 ring-line"
           />
         ) : (
-          <div className="flex h-56 w-56 items-center justify-center rounded-2xl bg-gray-800 text-sm text-slate-400">
+          <div className="flex h-56 w-56 items-center justify-center rounded-2xl bg-elevated text-sm text-fg-muted">
             Local Track
           </div>
         )}
 
         <div className="w-full min-w-0 space-y-1">
-          <h1 className="truncate text-2xl font-semibold text-white">
+          <h1 className="truncate text-2xl font-semibold text-fg">
             {displayTrack.title}
           </h1>
-          <p className="truncate text-sm text-slate-400">
+          <p className="truncate text-sm text-fg-muted">
             {displayTrack.artist ||
               (displayTrack.source === "local" ? "Saved locally" : "")}
             {displayTrack.duration
               ? ` · ${formatTime(displayTrack.duration)}`
               : ""}
           </p>
-          <p className="text-xs text-slate-500">
+          <p
+            className={`text-xs ${activeError ? "text-danger" : "text-fg-subtle"}`}
+          >
             {activeError
               ? activeError
               : activeBuffering
@@ -167,7 +169,7 @@ export function SongPage({
               if (isCurrent) onTogglePlay();
               else onPlayTrack(displayTrack);
             }}
-            className="flex rounded-xl bg-gray-800 w-10 h-10 items-center justify-center text-sm font-medium text-white transition hover:bg-gray-700"
+            className="flex rounded-xl bg-elevated w-10 h-10 items-center justify-center text-sm font-medium text-fg ring-1 ring-line transition hover:bg-line-strong"
           >
             {activeBuffering ? (
               "Loading..."
@@ -182,7 +184,7 @@ export function SongPage({
             <button
               onClick={() => onDownload(displayTrack.id!)}
               disabled={disabled || isDownloading || isSaved}
-              className="rounded-xl bg-rose-900 px-6 h-10 text-sm font-medium text-white transition hover:bg-rose-800 disabled:opacity-60"
+              className="rounded-xl bg-primary px-6 h-10 text-sm font-medium text-primary-fg transition hover:bg-primary-hover disabled:opacity-60"
             >
               {downloadLabel}
             </button>
@@ -190,9 +192,9 @@ export function SongPage({
         </div>
 
         {isDownloading && (
-          <div className="h-1.5 w-64 overflow-hidden rounded-full bg-gray-800">
+          <div className="h-1.5 w-64 overflow-hidden rounded-full bg-line">
             <div
-              className="h-full bg-rose-700 transition-all"
+              className="h-full bg-primary transition-all"
               style={{
                 width: `${Math.max(0, Math.min(100, download.percent))}%`,
               }}
@@ -201,7 +203,7 @@ export function SongPage({
         )}
 
         {download?.status === "error" && download.error && (
-          <p className="max-w-md rounded-lg bg-red-950/60 px-3 py-2 text-xs text-red-300">
+          <p className="max-w-md rounded-lg bg-danger-bg px-3 py-2 text-xs text-danger-fg">
             {download.error}
           </p>
         )}

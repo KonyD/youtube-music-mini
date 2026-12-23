@@ -7,6 +7,7 @@ export {
 };
 
 export type {
+    Config,
     DepsState,
     DownloadProgress,
     LocalTrack,

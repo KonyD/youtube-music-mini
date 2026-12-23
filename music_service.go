@@ -79,6 +79,7 @@ type MusicService struct {
 	streamMu       sync.Mutex
 	streamCache    map[string]streamInfo
 	streamInflight map[string]*streamCall
+	cfg            *ConfigStore
 }
 
 func NewMusicService() (*MusicService, error) {
@@ -90,7 +91,21 @@ func NewMusicService() (*MusicService, error) {
 	if err := os.MkdirAll(dir, 0755); err != nil {
 		return nil, err
 	}
-	return &MusicService{dir: dir, downloads: make(map[string]DownloadProgress), streamCache: make(map[string]streamInfo), streamInflight: make(map[string]*streamCall)}, nil
+
+	cfg, err := NewConfigStore("yt-music-mini")
+	if err != nil {
+		return nil, err
+	}
+
+	return &MusicService{dir: dir, downloads: make(map[string]DownloadProgress), streamCache: make(map[string]streamInfo), streamInflight: make(map[string]*streamCall), cfg: cfg}, nil
+}
+
+func (s *MusicService) GetConfig() Config {
+	return s.cfg.Get()
+}
+
+func (s *MusicService) SaveConfig(next Config) (Config, error) {
+	return s.cfg.Save(next)
 }
 
 func (s *MusicService) GetDownloads() []DownloadProgress {

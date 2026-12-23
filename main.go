@@ -19,7 +19,7 @@ func main() {
 
 	app := application.New(application.Options{
 		Name:        "ytmusic-mini",
-		Description: "A demo of using raw HTML & CSS",
+		Description: "download and listen music easily",
 		Services: []application.Service{
 			application.NewServiceWithOptions(musicSvc, application.ServiceOptions{
 				Route: "/audio",

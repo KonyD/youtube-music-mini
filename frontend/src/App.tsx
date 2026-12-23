@@ -18,6 +18,7 @@ import { useAudioPlayer } from "./hooks/useAudioPlayer";
 import { Layout } from "./components/Layout";
 import { SearchPage } from "./pages/SearchPage";
 import { SongPage } from "./pages/SongPage";
+import { useConfigStore } from "./stores/useConfigStore";
 
 export default function App() {
   const navigate = useNavigate();
@@ -33,6 +34,17 @@ export default function App() {
     {},
   );
   const [deletingName, setDeletingName] = useState<string | null>(null);
+
+  const loaded = useConfigStore((s) => s.loaded);
+  const loadConfig = useConfigStore((s) => s.loadConfig);
+  const syncSystemTheme = useConfigStore((s) => s.syncSystemTheme);
+
+  useEffect(() => {
+    void loadConfig();
+    const media = window.matchMedia("(prefers-color-scheme: dark)");
+    media.addEventListener("change", syncSystemTheme);
+    return () => media.removeEventListener("change", syncSystemTheme);
+  }, [loadConfig, syncSystemTheme]);
 
   const handleDeleteLocalTrack = async (item: LocalTrack) => {
     if (deletingName) return;
@@ -200,6 +212,8 @@ export default function App() {
       onDownload={handleDownload}
     />
   );
+
+  if (!loaded) return null;
 
   return (
     <Routes>

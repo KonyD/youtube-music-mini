@@ -1,4 +1,6 @@
 import { BsSearch } from "react-icons/bs";
+import { useConfigStore } from "../stores/useConfigStore";
+import { MdBrightnessAuto, MdDarkMode, MdLightMode } from "react-icons/md";
 
 interface SearchBarProps {
   query: string;
@@ -20,21 +22,24 @@ export function SearchBar({
     onSearch();
   };
 
+  const theme = useConfigStore((s) => s.config.theme);
+  const cycleTheme = useConfigStore((s) => s.cycleTheme);
+
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex items-center gap-3 border-b border-slate-800 px-5 py-4"
+      className="flex items-center gap-3 border-b border-line px-5 py-4"
     >
       <input
         value={query}
         onChange={(e) => onQueryChange(e.target.value)}
         placeholder="Search songs or artists..."
-        className="min-w-0 flex-1 rounded-xl bg-gray-900 px-4 py-2.5 text-sm outline-none ring-1 ring-slate-300 focus:ring-slate-400"
+        className="min-w-0 flex-1 rounded-xl bg-surface text-fg placeholder:text-fg-subtle px-4 py-2.5 text-sm outline-none ring-1 ring-line-strong focus:ring-fg-muted"
       />
       <button
         type="submit"
         disabled={disabled || searching}
-        className="shrink-0 rounded-xl bg-rose-900 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-rose-800 disabled:opacity-50"
+        className="shrink-0 rounded-xl bg-primary px-5 py-2.5 text-sm font-medium text-primary-fg transition hover:bg-primary-hover disabled:opacity-50"
       >
         {searching ? (
           "Searching..."
@@ -42,6 +47,21 @@ export function SearchBar({
           <span className="flex flex-row items-center gap-2">
             <BsSearch className="w-4 h-4" /> Search
           </span>
+        )}
+      </button>
+      <button
+        type="button"
+        onClick={cycleTheme}
+        title={`Theme: ${theme}`}
+        aria-label={`Theme: ${theme}. Click to switch.`}
+        className="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl bg-surface text-fg-secondary ring-1 ring-line-strong transition hover:bg-hover hover:text-fg"
+      >
+        {theme === "dark" ? (
+          <MdDarkMode className="h-5 w-5" />
+        ) : theme === "light" ? (
+          <MdLightMode className="h-5 w-5" />
+        ) : (
+          <MdBrightnessAuto className="h-5 w-5" />
         )}
       </button>
     </form>

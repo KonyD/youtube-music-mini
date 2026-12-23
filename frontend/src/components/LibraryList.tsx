@@ -18,8 +18,8 @@ export function LibraryList({
   onDelete,
 }: LibraryListProps) {
   return (
-    <section className="flex min-h-0 flex-col rounded-2xl bg-gray-900/70 p-4">
-      <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
+    <section className="flex min-h-0 flex-col rounded-2xl bg-panel ring-1 ring-line p-4">
+      <h2 className="mb-3 text-xs font-semibold uppercase tracking-wider text-fg-muted">
         Library ({items.length})
       </h2>
 
@@ -33,8 +33,8 @@ export function LibraryList({
               key={item.name}
               className={`group flex items-center gap-2 rounded-lg px-2 py-1.5 transition ${
                 active
-                  ? "bg-gray-700/40 text-white"
-                  : "text-slate-300 hover:bg-gray-800"
+                  ? "bg-active text-fg"
+                  : "text-fg-secondary hover:bg-hover"
               }`}
             >
               <button
@@ -63,7 +63,7 @@ export function LibraryList({
         })}
 
         {!items.length && (
-          <p className="py-12 text-center text-sm text-slate-500">
+          <p className="py-12 text-center text-sm text-fg-subtle">
             No downloaded tracks yet.
           </p>
         )}

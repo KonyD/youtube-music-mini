@@ -17,6 +17,10 @@ export function Download(videoID: string): $CancellablePromise<void> {
     return $Call.ByID(2350711946, videoID);
 }
 
+export function GetConfig(): $CancellablePromise<$models.Config> {
+    return $Call.ByID(275526480);
+}
+
 export function GetDepsStatus(): $CancellablePromise<$models.DepsState> {
     return $Call.ByID(1766231418);
 }
@@ -31,6 +35,10 @@ export function ListLibrary(): $CancellablePromise<$models.LocalTrack[] | null> 
 
 export function RetryDependencies(): $CancellablePromise<void> {
     return $Call.ByID(3771411893);
+}
+
+export function SaveConfig(next: $models.Config): $CancellablePromise<$models.Config> {
+    return $Call.ByID(3772752325, next);
 }
 
 export function Search(query: string): $CancellablePromise<$models.Track[] | null> {

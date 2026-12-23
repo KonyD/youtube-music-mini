@@ -29,7 +29,7 @@ export function Layout({
   onOpenSongPage,
 }: LayoutProps) {
   return (
-    <div className="flex h-screen flex-col bg-gray-950 text-slate-100">
+    <div className="flex h-screen flex-col bg-app text-fg">
       <DepsBanner deps={deps} onRetry={onRetryDeps} />
 
       <SearchBar
