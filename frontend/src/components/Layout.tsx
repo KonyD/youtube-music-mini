@@ -9,10 +9,6 @@ interface LayoutProps {
   deps: DepsState | null;
   isReady: boolean;
   onRetryDeps: () => void;
-  query: string;
-  searching: boolean;
-  onQueryChange: (value: string) => void;
-  onSearch: () => void;
   player: ReturnType<typeof useAudioPlayer>;
   onOpenSongPage: () => void;
 }
@@ -21,10 +17,6 @@ export function Layout({
   deps,
   isReady,
   onRetryDeps,
-  query,
-  searching,
-  onQueryChange,
-  onSearch,
   player,
   onOpenSongPage,
 }: LayoutProps) {
@@ -32,18 +24,10 @@ export function Layout({
     <div className="flex h-screen flex-col bg-app text-fg">
       <DepsBanner deps={deps} onRetry={onRetryDeps} />
 
-      <SearchBar
-        query={query}
-        searching={searching}
-        disabled={!isReady}
-        onQueryChange={onQueryChange}
-        onSearch={onSearch}
-      />
+      <SearchBar disabled={!isReady} />
 
-      {/* Active route ("/" or "/song/..." or "/local/...") renders here */}
       <Outlet />
 
-      {/* Always mounted so navigation never interrupts playback */}
       <audio ref={player.audioRef} {...player.audioProps} />
 
       <PlayerBar

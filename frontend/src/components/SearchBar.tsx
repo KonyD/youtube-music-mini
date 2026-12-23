@@ -1,25 +1,25 @@
 import { BsSearch } from "react-icons/bs";
 import { useConfigStore } from "../stores/useConfigStore";
 import { MdBrightnessAuto, MdDarkMode, MdLightMode } from "react-icons/md";
+import { useNavigate } from "react-router-dom";
+import { useSearchStore } from "../stores/useSearchStore";
 
 interface SearchBarProps {
-  query: string;
-  searching: boolean;
   disabled: boolean;
-  onQueryChange: (value: string) => void;
-  onSearch: () => void;
 }
 
-export function SearchBar({
-  query,
-  searching,
-  disabled,
-  onQueryChange,
-  onSearch,
-}: SearchBarProps) {
+export function SearchBar({ disabled }: SearchBarProps) {
+  const navigate = useNavigate();
+  const query = useSearchStore((s) => s.query);
+  const searching = useSearchStore((s) => s.searching);
+  const setQuery = useSearchStore((s) => s.setQuery);
+  const search = useSearchStore((s) => s.search);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSearch();
+    if (disabled || !query.trim()) return;
+    navigate("/");
+    search();
   };
 
   const theme = useConfigStore((s) => s.config.theme);
@@ -32,7 +32,7 @@ export function SearchBar({
     >
       <input
         value={query}
-        onChange={(e) => onQueryChange(e.target.value)}
+        onChange={(e) => setQuery(e.target.value)}
         placeholder="Search songs or artists..."
         className="min-w-0 flex-1 rounded-xl bg-surface text-fg placeholder:text-fg-subtle px-4 py-2.5 text-sm outline-none ring-1 ring-line-strong focus:ring-fg-muted"
       />

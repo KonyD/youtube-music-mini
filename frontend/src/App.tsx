@@ -1,12 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Navigate, Route, Routes, useNavigate } from "react-router-dom";
 import { Events } from "@wailsio/runtime";
-import {
-  Download,
-  DeleteFromLibrary,
-  ListLibrary,
-  Search,
-} from "../bindings/yt-music-mini/musicservice";
 import type {
   DownloadProgress,
   LocalTrack,
@@ -19,25 +13,31 @@ import { Layout } from "./components/Layout";
 import { SearchPage } from "./pages/SearchPage";
 import { SongPage } from "./pages/SongPage";
 import { useConfigStore } from "./stores/useConfigStore";
+import { useLibraryStore } from "./stores/useLibraryStore";
+import { useSearchStore } from "./stores/useSearchStore";
 
 export default function App() {
   const navigate = useNavigate();
   const { deps, isReady, retry } = useDeps();
   const player = useAudioPlayer();
 
-  const [query, setQuery] = useState("");
-  const [results, setResults] = useState<Track[]>([]);
-  const [searching, setSearching] = useState(false);
-  const [searchError, setSearchError] = useState<string | null>(null);
-  const [library, setLibrary] = useState<LocalTrack[]>([]);
-  const [downloads, setDownloads] = useState<Record<string, DownloadProgress>>(
-    {},
-  );
-  const [deletingName, setDeletingName] = useState<string | null>(null);
-
   const loaded = useConfigStore((s) => s.loaded);
   const loadConfig = useConfigStore((s) => s.loadConfig);
   const syncSystemTheme = useConfigStore((s) => s.syncSystemTheme);
+
+  const results = useSearchStore((s) => s.results);
+  const searchError = useSearchStore((s) => s.error);
+
+  const library = useLibraryStore((s) => s.library);
+  const localById = useLibraryStore((s) => s.localById);
+  const savedIds = useLibraryStore((s) => s.savedIds);
+  const downloads = useLibraryStore((s) => s.downloads);
+  const deletingName = useLibraryStore((s) => s.deletingName);
+  const loadLibrary = useLibraryStore((s) => s.loadLibrary);
+  const loadDownloads = useLibraryStore((s) => s.loadDownloads);
+  const setDownloadProgress = useLibraryStore((s) => s.setDownloadProgress);
+  const downloadTrack = useLibraryStore((s) => s.downloadTrack);
+  const deleteTrack = useLibraryStore((s) => s.deleteTrack);
 
   useEffect(() => {
     void loadConfig();
@@ -46,82 +46,15 @@ export default function App() {
     return () => media.removeEventListener("change", syncSystemTheme);
   }, [loadConfig, syncSystemTheme]);
 
-  const handleDeleteLocalTrack = async (item: LocalTrack) => {
-    if (deletingName) return;
-    setDeletingName(item.name);
-
-    try {
-      // Stop and detach <audio> before removing the file from disk
-      if (player.currentTrack?.url === item.url) {
-        player.clearTrack();
-      }
-
-      await DeleteFromLibrary(item.name);
-
-      setLibrary((prev) => prev.filter((entry) => entry.name !== item.name));
-
-      const id = extractVideoId(item.name);
-      if (id) {
-        setDownloads((prev) => {
-          if (!(id in prev)) return prev;
-          const next = { ...prev };
-          delete next[id];
-          return next;
-        });
-      }
-    } catch (err) {
-      console.error("DeleteFromLibrary failed:", err);
-    } finally {
-      setDeletingName(null);
-    }
-  };
-
-  const localById = useMemo(() => {
-    const map = new Map<string, LocalTrack>();
-    for (const item of library) {
-      const id = extractVideoId(item.name);
-      if (id) map.set(id, item);
-    }
-    return map;
-  }, [library]);
-
-  const savedIds = useMemo(() => new Set(localById.keys()), [localById]);
-
-  const refreshLibrary = async () => {
-    try {
-      const items = await ListLibrary();
-      setLibrary(items ?? []);
-    } catch (err) {
-      console.error("ListLibrary failed:", err);
-    }
-  };
-
   useEffect(() => {
-    refreshLibrary();
+    void loadLibrary();
+    void loadDownloads();
     const off = Events.On("download:progress", (event) => {
-      const data = event.data as DownloadProgress;
-      setDownloads((prev) => ({ ...prev, [data.videoId]: data }));
-      if (data.status === "done") {
-        refreshLibrary();
-      }
+      const data = event.data as DownloadProgress | undefined;
+      if (data) setDownloadProgress(data);
     });
     return () => off();
-  }, []);
-
-  const handleSearch = async () => {
-    if (!query.trim() || !isReady) return;
-    navigate("/");
-    setSearching(true);
-    setSearchError(null);
-    try {
-      const items = await Search(query);
-      setResults(items ?? []);
-    } catch (err) {
-      setSearchError(err instanceof Error ? err.message : String(err));
-    } finally {
-      setSearching(false);
-    }
-  };
+  }, [loadLibrary, loadDownloads, setDownloadProgress]);
 
   const handleSelectSearchTrack = (track: Track) => {
     const local = localById.get(track.id);
@@ -174,26 +107,12 @@ export default function App() {
   };
 
   const handleDownload = async (videoId: string) => {
-    if (!isReady || downloads[videoId]?.status === "downloading") return;
+    if (!isReady) return;
+    void downloadTrack(videoId);
+  };
 
-    setDownloads((prev) => ({
-      ...prev,
-      [videoId]: { videoId, percent: 0, status: "downloading" },
-    }));
-
-    try {
-      await Download(videoId);
-    } catch (err) {
-      setDownloads((prev) => ({
-        ...prev,
-        [videoId]: {
-          videoId,
-          percent: 0,
-          status: "error",
-          error: err instanceof Error ? err.message : String(err),
-        },
-      }));
-    }
+  const handleDeleteLocalTrack = (track: LocalTrack) => {
+    void deleteTrack(track);
   };
 
   const songPage = (
@@ -223,10 +142,6 @@ export default function App() {
             deps={deps}
             isReady={isReady}
             onRetryDeps={retry}
-            query={query}
-            searching={searching}
-            onQueryChange={setQuery}
-            onSearch={handleSearch}
             player={player}
             onOpenSongPage={handleOpenSongPage}
           />
