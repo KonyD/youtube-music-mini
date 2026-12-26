@@ -9,6 +9,7 @@ import { formatTime } from "../utils/format";
 import { BiPause, BiPlay } from "react-icons/bi";
 import { IoArrowBackOutline } from "react-icons/io5";
 import { useConfigStore } from "../stores/useConfigStore";
+import { ScrollingTitle } from "../components/ScrollingTitle";
 
 interface SongPageProps {
   currentTrack: PlayableTrack | null;
@@ -152,10 +153,8 @@ export function SongPage({
             </div>
           )}
 
-          <div className="w-full min-w-0 space-y-1">
-            <h1 className="truncate text-2xl font-semibold text-fg">
-              {displayTrack.title}
-            </h1>
+          <div className="w-full min-w-0 space-y-1 overflow-hidden">
+            <ScrollingTitle text={displayTrack.title} />
             <p className="truncate text-sm text-fg-muted">
               {displayTrack.artist ||
                 (displayTrack.source === "local" ? "Saved locally" : "")}

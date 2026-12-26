@@ -30,9 +30,19 @@
     --color-danger-fg: #991b1b;
 
     --shadow-popup: 0 10px 25px rgb(15 23 42 / 0.12);
+
+    --animate-text-scroll: text-scroll 10s ease-in-out infinite;
+    @keyframes text-scroll {
+        from {
+            -webkit-transform: translateX(0);
+        }
+        to {
+            -webkit-transform: translateX(-50%);
+        }
+    }
 }
 
-/* Dark theme overrides (you can't nest @theme inside .dark) */
+/* Dark theme overrides */
 .dark {
     --color-app: #030712;
     --color-panel: rgb(17 24 39 / 0.7);
@@ -73,5 +83,24 @@
 
     body {
         @apply bg-app text-fg antialiased;
+    }
+}
+
+@layer utilities {
+    .fade-edges {
+        -webkit-mask-image: linear-gradient(
+            to right,
+            transparent 0,
+            black 24px,
+            black calc(100% - 24px),
+            transparent 100%
+        );
+        mask-image: linear-gradient(
+            to right,
+            transparent 0,
+            black 24px,
+            black calc(100% - 24px),
+            transparent 100%
+        );
     }
 }
