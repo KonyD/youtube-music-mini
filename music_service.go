@@ -7,7 +7,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"io"
 	"net/http"
 	"net/url"
 	"os"
@@ -82,6 +81,8 @@ type MusicService struct {
 	streamInflight map[string]*streamCall
 	cfg            *ConfigStore
 }
+
+var streamChunkSize int64 = 2 << 20 // 2 MB per chunk
 
 func NewMusicService() (*MusicService, error) {
 	home, err := os.UserHomeDir()
@@ -265,6 +266,9 @@ func (s *MusicService) serveStream(w http.ResponseWriter, r *http.Request, video
 			}
 		}
 		if rangeHeader := r.Header.Get("Range"); rangeHeader != "" {
+			if r.Method == http.MethodGet {
+				rangeHeader = clampRangeHeader(rangeHeader, streamChunkSize)
+			}
 			req.Header.Set("Range", rangeHeader)
 		}
 
@@ -291,7 +295,22 @@ func (s *MusicService) serveStream(w http.ResponseWriter, r *http.Request, video
 		w.WriteHeader(resp.StatusCode)
 
 		if r.Method == http.MethodGet {
-			_, _ = io.Copy(w, resp.Body)
+			flusher, _ := w.(http.Flusher)
+			buf := make([]byte, 32*1024)
+			for {
+				n, readErr := resp.Body.Read(buf)
+				if n > 0 {
+					if _, writeErr := w.Write(buf[:n]); writeErr != nil {
+						return
+					}
+					if flusher != nil {
+						flusher.Flush()
+					}
+				}
+				if readErr != nil {
+					return
+				}
+			}
 		}
 		resp.Body.Close()
 		return
@@ -379,6 +398,48 @@ func (s *MusicService) resolveStream(videoID string, forceRefresh bool) (streamI
 	}
 	call.info = info
 	return info, nil
+}
+
+func clampRangeHeader(raw string, maxChunk int64) string {
+	if raw == "" || !strings.HasPrefix(raw, "bytes=") {
+		return raw
+	}
+	spec := strings.TrimPrefix(raw, "bytes=")
+	// leave multi-range requests alone
+	if strings.Contains(spec, ",") {
+		return raw
+	}
+
+	startStr, endStr, ok := strings.Cut(spec, "-")
+	if !ok {
+		return raw
+	}
+	startStr = strings.TrimSpace(startStr)
+	endStr = strings.TrimSpace(endStr)
+
+	if startStr == "" {
+		return raw
+	}
+
+	start, err := strconv.ParseInt(startStr, 10, 64)
+	if err != nil || start < 0 {
+		return raw
+	}
+
+	maxEnd := start + maxChunk - 1
+	if endStr == "" {
+		return fmt.Sprintf("bytes=%d-%d", start, maxEnd)
+	}
+
+	end, err := strconv.ParseInt(endStr, 10, 64)
+	if err != nil || end < start {
+		return raw
+	}
+	if end > maxEnd {
+		end = maxEnd
+	}
+
+	return fmt.Sprintf("bytes=%d-%d", start, end)
 }
 
 func parseStreamExpiry(rawURL string) time.Time {

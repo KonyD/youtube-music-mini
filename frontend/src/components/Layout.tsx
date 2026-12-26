@@ -46,6 +46,7 @@ export function Layout({
         onSeekCommit={player.commitSeek}
         onVolumeChange={player.changeVolume}
         onToggleMute={player.toggleMute}
+        bufferedRanges={player.bufferedRanges}
       />
     </div>
   );

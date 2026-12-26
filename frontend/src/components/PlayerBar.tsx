@@ -1,5 +1,5 @@
 import { VscMute, VscUnmute } from "react-icons/vsc";
-import type { PlayableTrack } from "../types";
+import type { BufferedRange, PlayableTrack } from "../types";
 import { formatTime } from "../utils/format";
 import { BiPause, BiPlay } from "react-icons/bi";
 
@@ -19,6 +19,7 @@ interface PlayerBarProps {
   onSeekCommit: (val: number) => void;
   onVolumeChange: (val: number) => void;
   onToggleMute: () => void;
+  bufferedRanges: BufferedRange[];
 }
 
 export function PlayerBar({
@@ -37,7 +38,14 @@ export function PlayerBar({
   onSeekCommit,
   onVolumeChange,
   onToggleMute,
+  bufferedRanges,
 }: PlayerBarProps) {
+  const safeDuration = Number.isFinite(duration) && duration > 0 ? duration : 0;
+  const progressPct =
+    safeDuration > 0
+      ? Math.min(100, Math.max(0, (currentTime / safeDuration) * 100))
+      : 0;
+
   return (
     <footer className="flex items-center gap-4 border-t border-line bg-surface px-5 py-3">
       <button
@@ -83,18 +91,55 @@ export function PlayerBar({
           <span className="w-9 text-left text-xs tabular-nums text-fg-muted">
             {formatTime(currentTime)}
           </span>
-          <input
-            type="range"
-            min={0}
-            max={duration || 100}
-            step={0.1}
-            value={currentTime}
-            disabled={!track}
-            onPointerDown={onSeekStart}
-            onChange={(e) => onSeekPreview(Number(e.target.value))}
-            onKeyUp={(e) => onSeekCommit(Number(e.currentTarget.value))}
-            className="min-w-0 flex-1 cursor-pointer accent-primary"
-          />
+          <div className="relative flex h-4 min-w-0 flex-1 items-center">
+            {/* Base rail + buffered segments + played progress */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 overflow-hidden rounded-full bg-line-strong"
+            >
+              {safeDuration > 0 &&
+                bufferedRanges.map((range, i) => {
+                  const startPct = Math.min(
+                    100,
+                    Math.max(0, (range.start / safeDuration) * 100),
+                  );
+                  const endPct = Math.min(
+                    100,
+                    Math.max(startPct, (range.end / safeDuration) * 100),
+                  );
+                  const widthPct = endPct - startPct;
+                  if (widthPct <= 0) return null;
+
+                  return (
+                    <span
+                      key={i}
+                      className="absolute inset-y-0 rounded-full bg-fg-subtle/50"
+                      style={{ left: `${startPct}%`, width: `${widthPct}%` }}
+                    />
+                  );
+                })}
+
+              <span
+                className="absolute inset-y-0 left-0 rounded-full bg-primary"
+                style={{ width: `${progressPct}%` }}
+              />
+            </div>
+
+            {/* Native interactive range input with transparent track */}
+            <input
+              type="range"
+              min={0}
+              max={safeDuration || 100}
+              step={0.1}
+              value={safeDuration > 0 ? Math.min(currentTime, safeDuration) : 0}
+              disabled={!track}
+              aria-label="Seek position"
+              onPointerDown={onSeekStart}
+              onChange={(e) => onSeekPreview(Number(e.target.value))}
+              onKeyUp={(e) => onSeekCommit(Number(e.currentTarget.value))}
+              className="relative z-10 h-4 w-full cursor-pointer appearance-none bg-transparent focus:outline-none disabled:cursor-default [&::-moz-range-thumb]:h-3 [&::-moz-range-thumb]:w-3 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-primary disabled:[&::-moz-range-thumb]:opacity-0 [&::-moz-range-track]:h-1 [&::-moz-range-track]:bg-transparent [&::-webkit-slider-runnable-track]:h-1 [&::-webkit-slider-runnable-track]:bg-transparent [&::-webkit-slider-thumb]:-mt-1 [&::-webkit-slider-thumb]:h-3 [&::-webkit-slider-thumb]:w-3 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-primary [&::-webkit-slider-thumb]:transition-transform hover:[&::-webkit-slider-thumb]:scale-125 focus-visible:[&::-webkit-slider-thumb]:ring-2 focus-visible:[&::-webkit-slider-thumb]:ring-primary/40 disabled:[&::-webkit-slider-thumb]:opacity-0"
+            />
+          </div>
           <span className="w-9 text-xs text-right tabular-nums text-fg-muted">
             {formatTime(duration)}
           </span>

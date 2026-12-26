@@ -1,5 +1,30 @@
-import { useEffect, useRef, useState } from "react";
-import type { PlayableTrack } from "../types";
+import { useCallback, useEffect, useRef, useState } from "react";
+import type { PlayableTrack, BufferedRange } from "../types";
+
+function readBufferedRanges(audio: HTMLAudioElement): BufferedRange[] {
+  const { buffered, duration } = audio;
+  if (!Number.isFinite(duration) || duration <= 0) return [];
+
+  const ranges: BufferedRange[] = [];
+
+  for (let i = 0; i < buffered.length; i++) {
+    const start = Math.max(0, Math.min(duration, buffered.start(i)));
+    const end = Math.max(start, Math.min(duration, buffered.end(i)));
+    if (end > start) {
+      ranges.push({ start, end });
+    }
+  }
+
+  return ranges;
+}
+
+function areRangesEqual(a: BufferedRange[], b: BufferedRange[]): boolean {
+  if (a.length !== b.length) return false;
+  for (let i = 0; i < a.length; i++) {
+    if (a[i].start !== b[i].start || a[i].end !== b[i].end) return false;
+  }
+  return true;
+}
 
 export function useAudioPlayer() {
   const [currentTrack, setCurrentTrack] = useState<PlayableTrack | null>(null);
@@ -10,6 +35,7 @@ export function useAudioPlayer() {
   const [duration, setDuration] = useState(0);
   const [volume, setVolume] = useState(1);
   const [muted, setMuted] = useState(false);
+  const [bufferedRanges, setBufferedRanges] = useState<BufferedRange[]>([]);
 
   const audioRef = useRef<HTMLAudioElement>(null);
   const seekingRef = useRef(false);
@@ -17,6 +43,13 @@ export function useAudioPlayer() {
 
   const trackUrl = currentTrack?.url;
   const knownDuartion = currentTrack?.duration;
+
+  const syncBuffered = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    const next = readBufferedRanges(audio);
+    setBufferedRanges((prev) => (areRangesEqual(prev, next) ? prev : next));
+  }, []);
 
   useEffect(() => {
     const el = audioRef.current;
@@ -68,6 +101,7 @@ export function useAudioPlayer() {
       return;
     }
     setCurrentTrack(track);
+    setBufferedRanges([]);
   };
 
   const togglePlay = () => {
@@ -125,6 +159,7 @@ export function useAudioPlayer() {
     setPlaybackError(null);
     setCurrentTime(0);
     setDuration(0);
+    setBufferedRanges([]);
   };
 
   const audioProps = {
@@ -152,15 +187,20 @@ export function useAudioPlayer() {
       setIsPlaying(false);
       setPlaybackError("Failed to load audio stream.");
     },
+    onProgress: syncBuffered,
+    onDurationChange: syncBuffered,
+    onSeeked: syncBuffered,
     onLoadedMetadata: (e: React.SyntheticEvent<HTMLAudioElement>) => {
       if (Number.isFinite(e.currentTarget.duration)) {
         setDuration(e.currentTarget.duration);
       }
+      syncBuffered();
     },
     onTimeUpdate: (e: React.SyntheticEvent<HTMLAudioElement>) => {
       if (!seekingRef.current) {
         setCurrentTime(e.currentTarget.currentTime);
       }
+      syncBuffered();
     },
   };
 
@@ -183,5 +223,6 @@ export function useAudioPlayer() {
     changeVolume,
     toggleMute,
     clearTrack,
+    bufferedRanges,
   };
 }

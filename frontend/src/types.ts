@@ -8,6 +8,11 @@ export interface PlayableTrack {
   source: "stream" | "local";
 }
 
+export interface BufferedRange {
+  start: number;
+  end: number;
+}
+
 const LOCAL_ID_RE = /\[([a-zA-Z0-9_-]{11})\]\.[^.]+$/;
 
 export function extractVideoId(fileName: string): string | null {
