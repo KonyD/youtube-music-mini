@@ -1,59 +1,53 @@
-# Welcome to Your New Wails3 Project!
+# yt-music-mini
 
-Congratulations on generating your Wails3 application! This README will guide you through the next steps to get your project up and running.
+A lightweight desktop music streaming and downloading application built with Wails v3, React-ts and Zustand.
+
+## Features
+
+- Search for songs and artists and play it directly inside the app.
+- Download and listen songs localy, track real time download progress and manage your locally downloaded songs.
+- Persistent bottom player bar with seek, volume, mute, and buffering/error states that stays active while navigating between views.
+- Light, Dark and System theme support.
+- Dedicated Settings page to configure themes and toggle the blurred thumbnail background on the music page.
+- From settings page quickly open your downloaded tracks folder directly in your OS file manager
+
+## Tech Stack
+
+- **Backend:** Go + Wails V3
+- **Frontend:** React + Typescript + Vite + Tailwind CSS
+- **State Management:** Zustand
+- **Icons:** react-icons
 
 ## Getting Started
 
-1. Navigate to your project directory in the terminal.
+1. Install frontend dependencies:
 
-2. To run your application in development mode, use the following command:
+```
+cd frontend
+npm install
+cd ..
+```
 
-   ```
-   wails3 dev
-   ```
+2. Generate TypeScript bindings:
 
-   This will start your application and enable hot-reloading for both frontend and backend changes.
+```
+wails3 generate bindings -ts
+```
 
-3. To build your application for production, use:
+3. Run in development mode:
 
-   ```
-   wails3 build
-   ```
+```
+wails3 dev
+```
 
-   This will create a production-ready executable in the `build` directory.
+## Bulding from source
 
-## Exploring Wails3 Features
+Just run the command below and the executable will be available inside the `bin` folder.
 
-Now that you have your project set up, it's time to explore the features that Wails3 offers:
+```
+wails3 build
+```
 
-1. **Check out the examples**: The best way to learn is by example. Visit the `examples` directory in the `v3/examples` directory to see various sample applications.
+## License
 
-2. **Run an example**: To run any of the examples, navigate to the example's directory and use:
-
-   ```
-   go run .
-   ```
-
-   Note: Some examples may be under development during the alpha phase.
-
-3. **Explore the documentation**: Visit the [Wails3 documentation](https://v3.wails.io/) for in-depth guides and API references.
-
-4. **Join the community**: Have questions or want to share your progress? Join the [Wails Discord](https://discord.gg/JDdSxwjhGf) or visit the [Wails discussions on GitHub](https://github.com/wailsapp/wails/discussions).
-
-## Project Structure
-
-Take a moment to familiarize yourself with your project structure:
-
-- `frontend/`: Contains your frontend code (HTML, CSS, JavaScript/TypeScript)
-- `main.go`: The entry point of your Go backend
-- `app.go`: Define your application structure and methods here
-- `wails.json`: Configuration file for your Wails project
-
-## Next Steps
-
-1. Modify the frontend in the `frontend/` directory to create your desired UI.
-2. Add backend functionality in `main.go`.
-3. Use `wails3 dev` to see your changes in real-time.
-4. When ready, build your application with `wails3 build`.
-
-Happy coding with Wails3! If you encounter any issues or have questions, don't hesitate to consult the documentation or reach out to the Wails community.
+Distributed under the MIT License. See `LICENSE.txt` for more information.
