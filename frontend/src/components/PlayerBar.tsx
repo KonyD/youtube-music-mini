@@ -2,6 +2,7 @@ import { VscMute, VscUnmute } from "react-icons/vsc";
 import type { BufferedRange, PlayableTrack } from "../types";
 import { formatTime } from "../utils/format";
 import { BiPause, BiPlay } from "react-icons/bi";
+import { type MouseEvent, useRef, useState } from "react";
 
 interface PlayerBarProps {
   track: PlayableTrack | null;
@@ -45,6 +46,20 @@ export function PlayerBar({
     safeDuration > 0
       ? Math.min(100, Math.max(0, (currentTime / safeDuration) * 100))
       : 0;
+  const [hoverTime, setHoverTime] = useState(0);
+  const [hoverX, setHoverX] = useState(0);
+  const barRef = useRef<HTMLDivElement>(null);
+
+  const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
+    if (!barRef.current || !track || safeDuration <= 0) return;
+    const rect = barRef.current.getBoundingClientRect();
+
+    const pos = Math.max(0, Math.min(e.clientX - rect.left, rect.width));
+    const percentage = pos / rect.width;
+
+    setHoverX(pos);
+    setHoverTime(percentage * safeDuration);
+  };
 
   return (
     <footer className="flex items-center gap-4 border-t border-line bg-surface px-5 py-3">
@@ -91,7 +106,20 @@ export function PlayerBar({
           <span className="w-9 text-left text-xs tabular-nums text-fg-muted">
             {formatTime(currentTime)}
           </span>
-          <div className="relative flex h-4 min-w-0 flex-1 items-center">
+
+          <div
+            ref={barRef}
+            onMouseEnter={handleMouseMove}
+            onMouseMove={handleMouseMove}
+            className="group relative flex h-4 min-w-0 flex-1 items-center"
+          >
+            <div
+              style={{ left: `${hoverX}px` }}
+              className="pointer-events-none absolute -top-8 -translate-x-1/2 rounded bg-zinc-900 px-2 py-0.5 text-xs font-medium text-white opacity-0 shadow transition-opacity duration-150 group-hover:opacity-100"
+            >
+              {formatTime(hoverTime)}
+            </div>
+
             {/* Base rail + buffered segments + played progress */}
             <div
               aria-hidden="true"

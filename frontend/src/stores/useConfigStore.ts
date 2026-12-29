@@ -22,15 +22,35 @@ interface ConfigState {
   config: Config;
   loaded: boolean;
   loadConfig: () => Promise<void>;
-  updateConfig: (patch: Partial<Config>) => void;
+  updateConfig: (patch: Partial<Config>, opts?: { debounce?: boolean }) => void;
   setTheme: (theme: Theme) => void;
   cycleTheme: () => void;
   syncSystemTheme: () => void;
   setBluryBackground: (enabled: boolean) => void;
 }
 
+let saveTimer: ReturnType<typeof setTimeout> | null = null;
+
+function flushSave(cfg: Config) {
+  if (saveTimer) {
+    clearTimeout(saveTimer);
+    saveTimer = null;
+  }
+  void SaveConfig(cfg).catch((err) => console.error("SaveConfig failed:", err));
+}
+
+function scheduleSave(getConfig: () => Config, delayMs = 200) {
+  if (saveTimer) clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    saveTimer = null;
+    void SaveConfig(getConfig()).catch((err) =>
+      console.error("SaveConfig failed:", err),
+    );
+  }, delayMs);
+}
+
 export const useConfigStore = create<ConfigState>((set, get) => ({
-  config: { theme: "system", bluryBackground: true },
+  config: { theme: "system", bluryBackground: true, volume: 1, muted: false },
   loaded: false,
   loadConfig: async () => {
     try {
@@ -44,12 +64,14 @@ export const useConfigStore = create<ConfigState>((set, get) => ({
     }
   },
 
-  updateConfig: (patch) => {
+  updateConfig: (patch, opts) => {
     const next: Config = { ...get().config, ...patch };
     set({ config: next });
-    void SaveConfig(next).catch((err) =>
-      console.error("SaveConfig failed:", err),
-    );
+    if (opts?.debounce) {
+      scheduleSave(() => get().config);
+    } else {
+      flushSave(next);
+    }
   },
 
   setTheme: (theme) => {

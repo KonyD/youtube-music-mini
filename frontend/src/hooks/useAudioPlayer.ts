@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { PlayableTrack, BufferedRange } from "../types";
+import { useConfigStore } from "../stores/useConfigStore";
 
 function readBufferedRanges(audio: HTMLAudioElement): BufferedRange[] {
   const { buffered, duration } = audio;
@@ -33,8 +34,9 @@ export function useAudioPlayer() {
   const [playbackError, setPlaybackError] = useState<string | null>(null);
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
-  const [volume, setVolume] = useState(1);
-  const [muted, setMuted] = useState(false);
+  const volume = useConfigStore((s) => s.config.volume);
+  const muted = useConfigStore((s) => s.config.muted);
+  const updateConfig = useConfigStore((s) => s.updateConfig);
   const [bufferedRanges, setBufferedRanges] = useState<BufferedRange[]>([]);
 
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -122,24 +124,21 @@ export function useAudioPlayer() {
 
   const changeVolume = (val: number) => {
     const shouldMute = val === 0;
-    setVolume(val);
-    setMuted(shouldMute);
     if (audioRef.current) {
       audioRef.current.volume = val;
       audioRef.current.muted = shouldMute;
     }
+    updateConfig({ volume: val, muted: shouldMute }, { debounce: true });
   };
 
   const toggleMute = () => {
     const nextMuted = !muted;
-    setMuted(nextMuted);
+    const nextVolume = !nextMuted && volume === 0 ? 1 : volume;
     if (audioRef.current) {
       audioRef.current.muted = nextMuted;
-      if (!nextMuted && volume === 0) {
-        setVolume(1);
-        audioRef.current.volume = 1;
-      }
+      audioRef.current.volume = nextVolume;
     }
+    updateConfig({ volume: nextVolume, muted: nextMuted });
   };
 
   const clearTrack = () => {

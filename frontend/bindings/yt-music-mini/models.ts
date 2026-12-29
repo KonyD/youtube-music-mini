@@ -7,6 +7,8 @@ export interface Config {
      */
     "theme": string;
     "bluryBackground": boolean;
+    "volume": number;
+    "muted": boolean;
 }
 
 export interface DepsState {

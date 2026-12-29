@@ -10,14 +10,18 @@ import (
 )
 
 type Config struct {
-	Theme           string `json:"theme"` // dark, light, system
-	BluryBackground bool   `json:"bluryBackground"`
+	Theme           string  `json:"theme"` // dark, light, system
+	BluryBackground bool    `json:"bluryBackground"`
+	Volume          float32 `json:"volume"`
+	Muted           bool    `json:"muted"`
 }
 
 func defaultConfig() Config {
 	return Config{
 		Theme:           "system",
 		BluryBackground: true,
+		Volume:          1,
+		Muted:           false,
 	}
 }
 
@@ -27,6 +31,7 @@ func normalizeConfig(cfg Config) Config {
 	default:
 		cfg.Theme = "system"
 	}
+	cfg.Volume = max(0, min(1, cfg.Volume))
 	return cfg
 }
 
