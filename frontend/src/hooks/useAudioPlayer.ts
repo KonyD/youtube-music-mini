@@ -55,6 +55,13 @@ export function useAudioPlayer() {
 
   useEffect(() => {
     const el = audioRef.current;
+    if (!el) return;
+    el.volume = volume;
+    el.muted = muted;
+  }, [volume, muted, trackUrl]);
+
+  useEffect(() => {
+    const el = audioRef.current;
     if (!el || !currentTrack) return;
 
     setPlaybackError(null);
@@ -165,12 +172,12 @@ export function useAudioPlayer() {
     src: currentTrack?.url,
     preload: "auto" as const,
     onPlay: () => setIsPlaying(true),
-    onplaying: () => {
+    onPlaying: () => {
       setIsPlaying(true);
       setIsBuffering(false);
       setPlaybackError(null);
     },
-    onwaiting: () => setIsBuffering(true),
+    onWaiting: () => setIsBuffering(true),
     onCanPlay: () => setIsBuffering(false),
     onPause: () => {
       setIsPlaying(false);
