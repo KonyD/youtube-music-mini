@@ -1,13 +1,13 @@
 [Desktop Entry]
 Version=1.0
-Name=My Product
-Comment=A audio-player application
+Name=Youtube Music Mini
+Comment=Lightweight desktop YouTube Music client
 # The Exec line includes %u to pass the URL to the application
-Exec=/usr/local/bin/audio-player.exe %u
+Exec=/usr/local/bin/yt-music-mini %u
 Terminal=false
 Type=Application
-Icon=audio-player.exe
+Icon=yt-music-mini
 Categories=Utility;
-StartupWMClass=audio-player.exe
+StartupWMClass=yt-music-mini
 
  
