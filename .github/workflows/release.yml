@@ -70,7 +70,12 @@ jobs:
 
       - name: Build production binary
         shell: bash
-        run: wails3 build
+        run: |
+          if [ "${{ runner.os }}" = "macOS" ]; then
+            wails3 task darwin:package
+          else
+            wails3 build
+          fi
 
       - name: Package artifact
         shell: bash
